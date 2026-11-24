@@ -13,3 +13,5 @@ All times in UTC.
 - **03:36:45 — T0: decoys exposed (`allow-decoys`)**
 - First external event: ≤ 03:39:47 (to confirm in Kibana)
 - ~04:00 — Health check: disk 8% (14/197 GB), RAM 8.5/15 GiB, 0 containers restarting
+- ~13:46 UTC — health: disk 15/197 GB (8%), RAM 9.4/15 GiB, 0 restarting, uptime 10h16
+- ~15:xx UTC — admin home IP changed (ADMIN_IP_1 → ADMIN_IP_2); allow-admin updated via Terraform
