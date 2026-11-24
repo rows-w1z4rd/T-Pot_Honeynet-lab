@@ -70,3 +70,14 @@ Window: T0 (2026-11-24 03:36:45 UTC) → 22:00 UTC. Own IPs excluded.
 - **MITRE ATT&CK:** T1595 Active Scanning; closest impact technique T1496 Resource Hijacking
   (toll fraud has no dedicated ATT&CK technique)
 - A second, larger SIP flood around 20:00 UTC came from a different IP (not analysed)
+
+## Detection — Kibana alert rule
+- **Rule:** Elasticsearch query, `cowrie.login.failed` (own IPs excluded),
+  grouped per `src_ip`, **> 20 events in 5 min**, checked every minute, no actions
+- **Test query:** matched 1 group in the last 5 min, before the rule was even saved
+- **Result:** first alert **Active** at 22:36 UTC, on the rule's first run —
+  45 failed logins in 5 min from one IP (77.239.124.x), more than 2× the threshold
+- **Why 20:** the F4 brute-forcer averaged ~27 failed logins per 5 min — a threshold of 20
+  would have caught it automatically, without anyone opening Discover
+- **Setup note:** T-Pot's Kibana ships without an encryption key, so alerting is disabled
+  by default; fixed with a read-only config mount (key never leaves the VM)
