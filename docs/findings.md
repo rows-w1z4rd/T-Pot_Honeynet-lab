@@ -21,3 +21,35 @@ Window: T0 (2026-11-24 03:36:45 UTC) → 18:35 UTC. Own IPs excluded.
 - **Tools:** `Go-http-client` 19.5%, bare `Mozilla/5.0` 6.1% → scripts, not browsers
 - **Tanner detection:** 99.4% `index` — bots look around, almost no SQLi/LFI attempts
 - **GeoIP:** US 39%, NL 18%, DE 9% — cloud hosting countries, not attacker locations
+
+## F3 — SSH/Telnet overview (Cowrie, 5,591 events)
+- SSH 76% / Telnet 24% (sample of the latest 5,000 events)
+- Most sessions only "knock": connect → banner/key exchange → close (inventory scanning)
+- Logins: ~16% failed vs ~1% "accepted" — Cowrie's random accept, not good passwords
+- Top 3 IPs ≈ 65% of the sample (213.177.179.x, 2.57.122.x, 195.178.110.x)
+- SSH clients: `SSH-2.0-Go` 94% — libraries and tools (Go, paramiko, libssh, ZGrab, Nmap),
+  not real clients (compare D1: Kali `OpenSSH_9.9p1`)
+- Protocol confusion: a TLS ClientHello (`\x16\x03\x03…`) sent to Telnet was logged as a
+  username/password — and even marked `login.success`
+
+## F4 — Detailed attack: SSH brute force (213.177.179.x) — the 12:00–13:30 spike
+- **2,194 events = 39%** of all Cowrie traffic, 12:11 → 13:33 UTC (~82 min)
+- Client `SSH-2.0-Go`; usernames only `users` and `wiki`, alternating
+- Passwords from a simple wordlist: `99999999`, `mmmmmm`, `ssssss`, `qazxsw`…
+- **One attempt per connection** (connect → kex → 1 login → close, every ~4 s): ~437 attempts,
+  avoids "max tries per connection" limits
+- Accepted by Cowrie: 1 login (random accept), no command typed after — credential harvesting
+- Network: Feo Prest SRL; GeoIP: Iran — ASN and GeoIP disagree
+- **MITRE ATT&CK:** T1110.001 Brute Force: Password Guessing
+
+## F5 — Detailed attack: Mirai-style Telnet bot (160.119.66.x)
+- **162 events in 10 seconds** (08:21:39 → 08:21:49), Telnet only — a session every ~0.4 s
+- Each session: 1 factory password (`root`/empty, `guest/guest`, `default/default`,
+  `support/support`) → `enable`/`linuxshell` → `system`/`sh` ("accepted")
+- `enable` → `system` → `sh` = key sequence to escape a router's restricted menu into a shell
+- Then `ls /home; /bin/busybox BOTNET` — checks it is a real busybox shell
+- **Download attempt:** `hxxp://160.119.66[.]x/bins/kla.sh` — the attacker hosts its own loader
+  script; download **failed** (port 80 allowed by our egress rule → server likely offline)
+- `ip_rep`: bad reputation; network Alsycon B.V.; GeoIP: Seychelles
+- **MITRE ATT&CK:** T1078.001 Default Accounts, T1059.004 Unix Shell,
+  T1083 File and Directory Discovery, T1105 Ingress Tool Transfer
