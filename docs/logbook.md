@@ -11,7 +11,7 @@ All times in UTC.
 - 03:29 — T-Pot daily reboot (cron `29 3 * * *`)
 - Admin ports 64294/64295/64297 tested CLOSED from an unauthorised IP (Cloud Shell)
 - **03:36:45 — T0: decoys exposed (`allow-decoys`)**
-- First external event: ≤ 03:39:47 (to confirm in Kibana)
+- 03:36:59 — first external event: SYN scan (Suricata "ET SCAN NMAP -sS"), +14 s after T0
 - ~04:00 — Health check: disk 8% (14/197 GB), RAM 8.5/15 GiB, 0 containers restarting
 - ~13:46 UTC — health: disk 15/197 GB (8%), RAM 9.4/15 GiB, 0 restarting, uptime 10h16
 - ~15:xx UTC — admin home IP changed (ADMIN_IP_1 → ADMIN_IP_2); allow-admin updated via Terraform
