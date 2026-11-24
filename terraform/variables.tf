@@ -1,0 +1,61 @@
+variable "project_id" {
+  description = "GCP project ID"
+  type        = string
+}
+
+variable "admin_cidr" {
+  description = "My public IP as x.x.x.x/32 - the only source allowed on admin ports"
+  type        = string
+
+  validation {
+    condition     = can(cidrhost(var.admin_cidr, 0)) && endswith(var.admin_cidr, "/32")
+    error_message = "admin_cidr must be ONE IP written as x.x.x.x/32."
+  }
+
+}
+variable "ssh_user" {
+  description = "Linux user created on the VM (not 'tpot', which T-Pot reserves)"
+  type        = string
+  default     = "tpotadmin"
+}
+
+variable "ssh_pub_key_path" {
+  description = "Path to the SSH PUBLIC key (.pub) on the laptop"
+  type        = string
+
+}
+
+variable "hive_region" {
+  type    = string
+  default = "europe-west1"
+}
+
+variable "hive_zone" {
+  type    = string
+  default = "europe-west1-b"
+}
+
+variable "hive_machine_type" {
+  description = "T-pot README : a hive needs 16 GB ram"
+  type        = string
+  default     = "e2-standard-4"
+}
+
+variable "hive_disk_gb" {
+  description = "T-pot README : a hive needs 256 gb ssd"
+  type        = number
+  default     = 200
+}
+
+variable "enable_bootstrap_ssh" {
+  description = "true= port 22 open to my ip for the install. false after the install"
+  type        = bool
+  default     = true
+}
+
+variable "expose_decoys" {
+  description = "false =honeypots closed . true only after hardening is proven = T0"
+  type        = bool
+  default     = false
+
+}

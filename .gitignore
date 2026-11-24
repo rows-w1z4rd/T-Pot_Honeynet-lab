@@ -1,0 +1,19 @@
+# Terraform's working folder (downloaded plugins, big and useless on GitHub)
+**/.terraform/*
+
+# Terraform state: a full record of your infrastructure (IPs, resource details)
+*.tfstate
+*.tfstate.*
+
+# Your real values (your home IP) — but keep the .example template
+*.tfvars
+!*.tfvars.example
+
+# Keys and secrets
+*.pem
+*.key
+*_ed25519
+.env
+
+# Raw honeypot data: contains attacker IPs = personal data (brief, section 4)
+data/
