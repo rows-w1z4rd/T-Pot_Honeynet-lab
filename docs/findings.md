@@ -1,6 +1,6 @@
 # Findings — real attackers (Part E)
 
-Window: T0 (2026-11-24 03:36:45 UTC) → 18:35 UTC. Own IPs excluded.
+Window: T0 (2026-11-24 03:36:45 UTC) → 22:00 UTC. Own IPs excluded.
 
 ## F1 — One web scanner = ~92% of web traffic
 - **Source:** 1 IP (80.94.95.x), hosting provider SS-Net, GeoIP Romania
@@ -16,7 +16,8 @@ Window: T0 (2026-11-24 03:36:45 UTC) → 18:35 UTC. Own IPs excluded.
 
 ## F2 — The rest of the web traffic (87 requests)
 - **Self-declared scanners:** Censys, zgrab, Palo Alto Cortex Xpanse, InternetMeasurement, ForestEngine
-- **Secret / source-code hunting:** `/.env`, `/.git/logs/HEAD`, `/.svn/entries`, `/robots.txt`
+- **Secret / source-code hunting:** `/.env`, `/.env.local`, `/.git/config`, `/.git/logs/HEAD`,
+  `/.svn/entries`, `/robots.txt`
 - **IoT exploitation:** `/boaform/admin/formLogin` (fiber-router login, botnet target) — 4 requests
 - **Tools:** `Go-http-client` 19.5%, bare `Mozilla/5.0` 6.1% → scripts, not browsers
 - **Tanner detection:** 99.4% `index` — bots look around, almost no SQLi/LFI attempts
@@ -34,9 +35,10 @@ Window: T0 (2026-11-24 03:36:45 UTC) → 18:35 UTC. Own IPs excluded.
 
 ## F4 — Detailed attack: SSH brute force (213.177.179.x) — the 12:00–13:30 spike
 - **2,194 events = 39%** of all Cowrie traffic, 12:11 → 13:33 UTC (~82 min)
-- Client `SSH-2.0-Go`; usernames only `users` and `wiki`, alternating
+- Client `SSH-2.0-Go`; usernames `users` (~157), `wiki` (~157), `root` (~124) — ~438 attempts,
+  matching the event count (exact numbers from the dashboard, not a sample)
 - Passwords from a simple wordlist: `99999999`, `mmmmmm`, `ssssss`, `qazxsw`…
-- **One attempt per connection** (connect → kex → 1 login → close, every ~4 s): ~437 attempts,
+- **One attempt per connection** (connect → kex → 1 login → close, every ~4 s) —
   avoids "max tries per connection" limits
 - Accepted by Cowrie: 1 login (random accept), no command typed after — credential harvesting
 - Network: Feo Prest SRL; GeoIP: Iran — ASN and GeoIP disagree
@@ -53,3 +55,18 @@ Window: T0 (2026-11-24 03:36:45 UTC) → 18:35 UTC. Own IPs excluded.
 - `ip_rep`: bad reputation; network Alsycon B.V.; GeoIP: Seychelles
 - **MITRE ATT&CK:** T1078.001 Default Accounts, T1059.004 Unix Shell,
   T1083 File and Directory Discovery, T1105 Ingress Tool Transfer
+
+## F6 — SIP toll-fraud scanner on Sentrypeer (85.184.251.x)
+- **7,061 Sentrypeer events** (~19,300 incl. Suricata flows), ~17:30 → 18:30 UTC,
+  UDP 5060; network IONOS SE (hosting), GeoIP Germany — explains much of the "Germany" slice
+- SIP methods: INVITE ~33% / ACK ~67% (sample) — **no REGISTER**: tries to place calls
+  without authenticating (open-relay test)
+- Same destination number (`+1 442 319 xxxx`) with every dial prefix: `9*`, `9+`, `9++`,
+  `##`, `###`, `#*0`…`#*4` — searching for the prefix that makes a PBX dial out
+- `sip_user_agent` rotates on almost every request (Asterisk, FreeSWITCH, FRITZ!Box,
+  OpenSIPS, ADTRAN… "Other" 98%) — evades user-agent blocklists
+- Tool signature still visible: SDP `s=SIP Scan Call`, Call-ID prefix `ab00day-w10-`
+- Goal: find an open PBX to resell or abuse for paid calls (toll fraud)
+- **MITRE ATT&CK:** T1595 Active Scanning; closest impact technique T1496 Resource Hijacking
+  (toll fraud has no dedicated ATT&CK technique)
+- A second, larger SIP flood around 20:00 UTC came from a different IP (not analysed)
