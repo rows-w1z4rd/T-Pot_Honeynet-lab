@@ -26,7 +26,7 @@
 - **Observed:** 2 × login.failed, then **login.success on the 3rd attempt** (Cowrie accepts after a
   random number of tries to keep attackers engaged). Fake shell: banner "QNAP NAS", hostname `NAS4BAY`.
   Client banner logged: `SSH-2.0-OpenSSH_9.9p1 Debian-3`. Commands `date -u` and `exit` logged.
-  13 Cowrie events: cconnect → version → kex → failed ×2 → success → size/var/params → commands → closed
+  13 Cowrie events: connect → version → kex → failed ×2 → success → size/var/params → commands → closed
 - **Kibana query:** `src_ip : ADMIN_IP_2` + filter `type.keyword: Cowrie`, 15:58–16:02 UTC
 - **Remark:** an "accepted" login is not a compromise: the session runs in an emulated shell.
 
@@ -45,3 +45,21 @@
 - **Kibana query:** `src_ip : ADMIN_IP_2` + filter `type.keyword: Cowrie`, 16:16–16:18 UTC
 - **Remark:** fingerprinting clues: empty home folder, too-neat build time (01:23:45),
   `whoami` echoes any username. `command.failed` events show what attackers try that Cowrie can't fake.
+
+## Test 4 — HTTP requests (web honeypot Snare/Tanner)
+- **Goal:** see how the web honeypot answers and logs HTTP requests
+- **Source → target:** ADMIN_IP_2 (Kali) → hive, port 80 (Snare → Tanner)
+- **Time (UTC):** 16:32:30 – 16:33:02
+- **Command:** `curl -sS -m 10 -D - -o /dev/null -A "d1-test-agent" http://<hive>/{,admin,login}`
+- **Expected:** 3 Tanner events with path, method, user-agent
+- **Observed:**
+  - curl: `/` → 200 (13,383 bytes), `/admin` and `/login` → 404
+  - Header `Server: Python/3.12 aiohttp/3.13.5`: a fake "QNAP NAS" served by a Python web server = fingerprint
+  - Kibana: 3 Tanner events, method GET, `headers.user-agent: d1-test-agent`
+  - `status` = 200 for all 3, even the two 404s: this field is not what the client received
+  - `detection.name: index` (type 1) for all 3: plain page requests, no attack
+  - Same `sess_uuid` for the 3 requests even though curl never sent the cookie back:
+    Tanner links requests into one session without needing the cookie
+  - Port 80 open here, but "filtered" in Test 1 (to re-check)
+- **Kibana query:** `src_ip : ADMIN_IP_2 and type : "Tanner"`, 16:30–16:35 UTC
+- **Remark:** check logs against the client side: one field (`status`) is misleading on its own.
