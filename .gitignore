@@ -24,3 +24,6 @@ exports/*.raw.ndjson
 # just in case
 *.ppk
 *.tfplan
+
+# the real backend config (bucketnbame)
+backend.hcl
