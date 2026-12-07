@@ -17,3 +17,11 @@ output "web_ui" {
   description = "T-Pot web interface (works after install)"
   value       = "https://${google_compute_address.hive.address}:64297"
 }
+
+output "sensor_ip" {
+  value = google_compute_address.sensor.address
+}
+
+output "sensor_private_ip" {
+  value = google_compute_instance.sensor.network_interface[0].network_ip
+}

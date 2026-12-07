@@ -75,3 +75,21 @@ variable "ansible_pub_key_path" {
   type        = string
   default     = "~/.ssh/ansible_ed25519.pub"
 }
+
+variable "sensor_machine_type" {
+  description = "t-pot readme says the the sensor need 8gb"
+  type        = string
+  default     = "e2-standard-2"
+}
+
+variable "sensor_disk_gb" {
+  description = "T-pot readme says the sensor need  128gb ssd"
+  type        = number
+  default     = 128
+}
+
+variable "enable_sensor_bootstrap_ssh" {
+  description = "true = port 22 open to my ip for the sensor install. glase after the install"
+  type        = bool
+  default     = true
+}
