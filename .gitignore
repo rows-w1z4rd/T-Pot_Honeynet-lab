@@ -27,3 +27,7 @@ exports/*.raw.ndjson
 
 # the real backend config (bucketnbame)
 backend.hcl
+
+
+#ansible
+ansible/inventory.yml
