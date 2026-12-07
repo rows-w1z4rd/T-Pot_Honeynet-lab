@@ -69,3 +69,9 @@ variable "sensor_zone" {
   type    = string
   default = "us-east1-b"
 }
+
+variable "ansible_pub_key_path" {
+  description = "Public key of the Ansible control node (workbox VM)"
+  type        = string
+  default     = "~/.ssh/ansible_ed25519.pub"
+}
