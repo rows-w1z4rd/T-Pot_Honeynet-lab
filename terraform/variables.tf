@@ -59,3 +59,13 @@ variable "expose_decoys" {
   default     = false
 
 }
+
+variable "sensor_region" {
+  type    = string
+  default = "us-east1"
+}
+
+variable "sensor_zone" {
+  type    = string
+  default = "us-east1-b"
+}
