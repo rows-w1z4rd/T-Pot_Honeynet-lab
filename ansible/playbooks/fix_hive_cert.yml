@@ -1,0 +1,64 @@
+- name: Fix the hive TLS certificate (add the private IP)
+  hosts: hives
+  become: true
+
+  vars:
+    cert_dir: /home/tpotadmin/tpotce/data/nginx/cert
+    hive_private_ip: "{{ ansible_facts['default_ipv4']['address'] }}"
+
+  tasks:
+    - name: Read which IPs the certificate is valid for
+      ansible.builtin.command:
+        cmd: openssl x509 -in {{ cert_dir }}/nginx.crt -noout -ext subjectAltName
+      register: san_before
+      changed_when: false
+      check_mode: false
+
+    - name: Make a new certificate only if the private IP is missing
+      when: hive_private_ip not in san_before.stdout
+      block:
+        - name: Remember owner and mode of the current files
+          ansible.builtin.stat:
+            path: "{{ cert_dir }}/{{ item }}"
+          loop:
+            - nginx.crt
+            - nginx.key
+          register: old_files
+
+        - name: Back up the current certificate and key
+          ansible.builtin.copy:
+            src: "{{ cert_dir }}/{{ item }}"
+            dest: "{{ cert_dir }}/{{ item }}.bak"
+            remote_src: true
+            mode: preserve
+          loop:
+            - nginx.crt
+            - nginx.key
+
+        - name: Create a new key and certificate valid for both IPs
+          ansible.builtin.command:
+            cmd: >-
+              openssl req -nodes -x509 -sha512 -newkey rsa:8192
+              -keyout {{ cert_dir }}/nginx.key
+              -out {{ cert_dir }}/nginx.crt
+              -days 3650
+              -subj "/C=AU/ST=Some-State/O=Internet Widgits Pty Ltd"
+              -addext "subjectAltName = IP:{{ hive_private_ip }}, IP:172.17.0.1"
+          changed_when: true
+          notify: Restart nginx
+
+        - name: Give the new files the same owner and mode as before
+          ansible.builtin.file:
+            path: "{{ item.stat.path }}"
+            owner: "{{ item.stat.uid }}"
+            group: "{{ item.stat.gid }}"
+            mode: "{{ item.stat.mode }}"
+          loop: "{{ old_files.results }}"
+          loop_control:
+            label: "{{ item.item }}"
+
+  handlers:
+    - name: Restart nginx
+      ansible.builtin.command:
+        cmd: docker restart nginx
+      changed_when: true

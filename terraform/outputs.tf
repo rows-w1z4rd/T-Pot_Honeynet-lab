@@ -3,14 +3,12 @@ output "hive_ip" {
   value       = google_compute_address.hive.address
 }
 
-output "ssh_before_install" {
-  description = "SSH command BEFORE T-Pot is installed (port 22)"
-  value       = "ssh -i ${trimsuffix(var.ssh_pub_key_path, ".pub")} ${var.ssh_user}@${google_compute_address.hive.address}"
+output "ssh_hive" {
+  value = "ssh -i ${trimsuffix(var.ansible_pub_key_path, ".pub")} -p 64295 tpotadmin@${google_compute_address.hive.address}"
 }
 
-output "ssh_after_install" {
-  description = "SSH command AFTER T-Pot is installed (port 64295)"
-  value       = "ssh -i ${trimsuffix(var.ssh_pub_key_path, ".pub")} -p 64295 ${var.ssh_user}@${google_compute_address.hive.address}"
+output "ssh_sensor" {
+  value = "ssh -i ${trimsuffix(var.ansible_pub_key_path, ".pub")} -p ${var.enable_sensor_bootstrap_ssh ? 22 : 64295} tpotadmin@${google_compute_address.sensor.address}"
 }
 
 output "web_ui" {

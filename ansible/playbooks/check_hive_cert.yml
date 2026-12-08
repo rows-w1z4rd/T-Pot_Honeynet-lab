@@ -1,0 +1,14 @@
+- name: Check the hive TLS certificate
+  hosts: hives
+  gather_facts: false
+
+  tasks:
+    - name: Read which ip the certificate is valid for
+      ansible.builtin.command:
+        cmd: openssl x509 -in /home/tpotadmin/tpotce/data/nginx/cert/nginx.crt -noout -ext subjectAltName
+      register: san
+      changed_when: false
+
+    - name: Show the result
+      ansible.builtin.debug:
+        var: san.stdout_lines
