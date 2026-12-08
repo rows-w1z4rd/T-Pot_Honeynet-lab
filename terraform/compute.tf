@@ -32,7 +32,7 @@ resource "google_compute_instance" "hive" {
   }
 
   metadata = {
-    ssh-keys       = local.ssh_key_metadata
+    ssh-keys       = join("\n", [local.ssh_key_metadata, local.ansible_ssh_key_metadata])
     enable-oslogin = "FALSE"
   }
 

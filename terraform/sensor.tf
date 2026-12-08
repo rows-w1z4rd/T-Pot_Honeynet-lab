@@ -11,7 +11,7 @@ resource "google_compute_address" "sensor" {
 }
 
 locals {
-  sensor_ssh_key_metadata = "${var.ssh_user}:${trimspace(file(pathexpand(var.ansible_pub_key_path)))}"
+  ansible_ssh_key_metadata = "${var.ssh_user}:${trimspace(file(pathexpand(var.ansible_pub_key_path)))}"
 }
 
 resource "google_compute_instance" "sensor" {
@@ -38,7 +38,7 @@ resource "google_compute_instance" "sensor" {
   }
 
   metadata = {
-    ssh-keys               = local.sensor_ssh_key_metadata
+    ssh-keys               = local.ansible_ssh_key_metadata
     enable-oslogin         = "False"
     block-project-ssh-keys = "True"
   }
