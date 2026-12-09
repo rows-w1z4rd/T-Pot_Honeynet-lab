@@ -1,0 +1,3 @@
+tpot_dir: /home/tpotadmin/tpotce
+sensor_user: sensor-us-east1
+sensor_password:  "{{ lookup('ansible.builtin.password', playbook_dir ~ '/../credentials/' ~ sensor_user ~ ' length=32 chars=ascii_letters,digits') }}"

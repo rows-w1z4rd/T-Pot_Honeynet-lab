@@ -31,3 +31,5 @@ backend.hcl
 
 #ansible
 ansible/inventory.yml
+ansible/credentials/
+ansible/fetched/

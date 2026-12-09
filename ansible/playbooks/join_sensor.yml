@@ -1,0 +1,86 @@
+- name: Create the sensor login on the hive
+  hosts: hives
+  become: true
+
+  tasks:
+    - name: Check if the hive already knows this sensor
+      ansible.builtin.command:
+        cmd: grep -q "^{{ sensor_user }}:" {{ tpot_dir }}/data/nginx/conf/lswebpasswd
+      register: sensor_known
+      changed_when: false
+      failed_when: sensor_known.rc > 1
+
+    - name: Add the sensor login to the hive
+      when: sensor_known.rc == 1
+      block:
+        - name: Make the htpasswd line for the sensor
+          ansible.builtin.command:
+            cmd: htpasswd -nb {{ sensor_user }} {{ sensor_password }}
+          register: htpasswd_line
+          changed_when: false
+          no_log: true
+
+        - name: Add it to LS_WEB_USER in .env (list already has logins)
+          ansible.builtin.replace:
+            path: "{{ tpot_dir }}/.env"
+            regexp: '^LS_WEB_USER=(.+)$'
+            replace: 'LS_WEB_USER=\1 {{ htpasswd_line.stdout | b64encode }}'
+
+        - name: Add it to LS_WEB_USER in .env (list is empty)
+          ansible.builtin.replace:
+            path: "{{ tpot_dir }}/.env"
+            regexp: '^LS_WEB_USER=$'
+            replace: 'LS_WEB_USER={{ htpasswd_line.stdout | b64encode }}'
+
+        - name: Add it to lswebpasswd (works now, no hive restart)
+          ansible.builtin.lineinfile:
+            path: "{{ tpot_dir }}/data/nginx/conf/lswebpasswd"
+            line: "{{ htpasswd_line.stdout }}"
+
+    - name: Copy the hive certificate to the workbox
+      ansible.builtin.fetch:
+        src: "{{ tpot_dir }}/data/nginx/cert/nginx.crt"
+        dest: "{{ playbook_dir }}/../fetched/hive.crt"
+        flat: true
+
+- name: Connect the sensor to the hive
+  hosts: sensors
+
+  vars:
+    hive_private_ip: "{{ hostvars[groups['hives'][0]]['ansible_facts']['default_ipv4']['address'] }}"
+
+  tasks:
+    - name: Make sure the data folder exists
+      ansible.builtin.file:
+        path: "{{ tpot_dir }}/data"
+        state: directory
+        mode: "0770"
+
+    - name: Copy the hive certifiacte to the sensor
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../fetched/hive.crt"
+        dest: "{{ tpot_dir }}/data/hive.crt"
+        become: true
+      notify: Reboot the sensor
+
+    - name: Set the sensor settings in .env
+      ansible.builtin.lineinfile:
+        path: "{{ tpot_dir }}/.env"
+        regexp: "^{{ item.key }}="
+        line: "{{ item.key }}={{ item.value }}"
+      loop: 
+        - { key: TPOT_TYPE, value: SENSOR}
+        - { key: TPOT_HIVE_IP, value: "{{ hive_private_ip }}"}
+        - { key: TPOT_HIVE_USER, value: "{{ (sensor_user ~ ':' ~ sensor_password) | b64encode }}"}
+        - { key: WEB_USER, value: ""}
+        - { key: LS_WEB_USER, value: ""}
+      loop_control:
+        label: "{{ item.key }}"
+      no_log: true
+      notify: Reboot the sensor
+
+  handlers:
+    - name: Reboot the sensor
+      ansible.builtin.reboot:
+        reboot_timeout: 600
+      become: true
