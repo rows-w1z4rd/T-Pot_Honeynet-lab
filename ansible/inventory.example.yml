@@ -1,7 +1,12 @@
 all:
   children:
+    hives:
+      hosts:
+          tpot-hive:
+            ansible_host: x.x.x.x
+            ansible_port: 64295
     sensors:
       hosts:
-        tpot-sensor:
-          ansible_host: <sensor_ip>
-          ansible_port: 22
+          tpot-sensor:
+            ansible_host: x.x.x.x
+            ansible_port: 64295
