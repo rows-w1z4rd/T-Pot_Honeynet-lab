@@ -149,3 +149,25 @@ resource "google_compute_firewall" "deny_sensor_egress_all" {
     protocol = "all"
   }
 }
+
+# THE BAIT for the sensor: open to the whole internet. Off until checks pass.
+resource "google_compute_firewall" "allow_sensor_decoys" {
+  count = var.expose_sensor_decoys ? 1 : 0
+
+  name          = "allow-sensor-decoys"
+  network       = google_compute_network.vpc.id
+  direction     = "INGRESS"
+  priority      = 1000
+  source_ranges = ["0.0.0.0/0"]
+  target_tags   = ["tpot-sensor"]
+
+  allow {
+    protocol = "tcp"
+    ports    = ["1-64000"]
+  }
+
+  allow {
+    protocol = "udp"
+    ports    = ["1-64000"]
+  }
+}

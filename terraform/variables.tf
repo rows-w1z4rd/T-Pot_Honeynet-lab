@@ -89,7 +89,13 @@ variable "sensor_disk_gb" {
 }
 
 variable "enable_sensor_bootstrap_ssh" {
-  description = "true = port 22 open to my ip for the sensor install. glase after the install"
+  description = "true = port 22 open to my ip for the sensor install. flase after the install"
   type        = bool
-  default     = true
+  default     = false
+}
+
+variable "expose_sensor_decoys" {
+  description = "false = sensor honeypots closed. true = open to the internet"
+  type        = bool
+  default     = false
 }
