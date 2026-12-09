@@ -1,0 +1,40 @@
+- name: Install T-Pot (sensor type) on the sensor
+  hosts: sensors
+
+  vars: 
+    tpot_repo: https://github.com/telekom-security/tpotce
+    # same commit as the hive (master on 2026-11-19).
+    tpot_version: 9c3ae4aea976a63ef1f655598a4383c0cb7e140c
+    tpot_dir: /home/tpotadmin/tpotce
+
+  tasks:
+    - name: Install git
+      ansible.builtin.apt:
+        name: git
+        update_cache: true
+      become: true
+
+    - name: Clone T-Pot
+      ansible.builtin.git:
+        repo: "{{ tpot_repo }}"
+        dest: "{{ tpot_dir }}"
+        version: "{{ tpot_version }}"
+        update: false
+
+    - name: Collect the list of services
+      ansible.builtin.service_facts:
+
+    - name: Stop and disable exim4 (it uses port 25, T-Pot need it)
+      ansible.builtin.systemd_service:
+        name: exim4
+        state: stopped
+        enabled: false
+      become: true
+      when: "'exim4.service' in ansible_facts.services"
+
+
+    - name: Run the T-Pot installer (sensor, no questions)
+      ansible.builtin.command:
+        cmd: ./install.sh -s -t s
+        chdir: "{{ tpot_dir }}"
+        creates: /etc/systemd/system/tpot.service
