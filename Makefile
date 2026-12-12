@@ -29,7 +29,7 @@ stop: ## Stop both VMs
 
 start: ## Start both VMs
 	gcloud compute instances start tpot-hive --zone=$(HIVE_ZONE)
-	gcloud compute instances start tpot-sensor --zonez=$(SENSOR-ZONE)
+	gcloud compute instances start tpot-sensor --zone=$(SENSOR_ZONE)
 
 # Access
 myip: ## Compare your public IP with admin_cidr in tfvars
