@@ -56,10 +56,11 @@
         state: directory
         mode: "0770"
 
-    - name: Copy the hive certifiacte to the sensor
+    - name: Copy the hive certificate to the sensor
       ansible.builtin.copy:
         src: "{{ playbook_dir }}/../fetched/hive.crt"
         dest: "{{ tpot_dir }}/data/hive.crt"
+        mode: "0770"
         become: true
       notify: Reboot the sensor
 
