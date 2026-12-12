@@ -5,7 +5,7 @@
 *.tfstate
 *.tfstate.*
 
-# real values ( home IP) 
+# real values ( home IP)
 *.tfvars
 !*.tfvars.example
 

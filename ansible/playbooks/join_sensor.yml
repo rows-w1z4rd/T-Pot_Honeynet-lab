@@ -68,7 +68,7 @@
         path: "{{ tpot_dir }}/.env"
         regexp: "^{{ item.key }}="
         line: "{{ item.key }}={{ item.value }}"
-      loop: 
+      loop:
         - { key: TPOT_TYPE, value: SENSOR}
         - { key: TPOT_HIVE_IP, value: "{{ hive_private_ip }}"}
         - { key: TPOT_HIVE_USER, value: "{{ (sensor_user ~ ':' ~ sensor_password) | b64encode }}"}

@@ -1,7 +1,7 @@
 - name: Install T-Pot (sensor type) on the sensor
   hosts: sensors
 
-  vars: 
+  vars:
     tpot_repo: https://github.com/telekom-security/tpotce
     # same commit as the hive (master on 2026-11-19).
     tpot_version: 9c3ae4aea976a63ef1f655598a4383c0cb7e140c
