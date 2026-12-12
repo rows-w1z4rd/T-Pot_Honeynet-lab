@@ -26,13 +26,15 @@ variable "ssh_pub_key_path" {
 }
 
 variable "hive_region" {
-  type    = string
-  default = "europe-west1"
+  description = "GCP region for the hive VM and its subnet"
+  type        = string
+  default     = "europe-west1"
 }
 
 variable "hive_zone" {
-  type    = string
-  default = "europe-west1-b"
+  description = "GCP zone for the hive VM (must be inside hive_region)"
+  type        = string
+  default     = "europe-west1-b"
 }
 
 variable "hive_machine_type" {
@@ -61,13 +63,15 @@ variable "expose_decoys" {
 }
 
 variable "sensor_region" {
-  type    = string
-  default = "us-east1"
+  description = "GCP region for the sensor VM and its subnet"
+  type        = string
+  default     = "us-east1"
 }
 
 variable "sensor_zone" {
-  type    = string
-  default = "us-east1-b"
+  description = "GCP zone for the sensor VM (must be inside sensor_region)"
+  type        = string
+  default     = "us-east1-b"
 }
 
 variable "ansible_pub_key_path" {
