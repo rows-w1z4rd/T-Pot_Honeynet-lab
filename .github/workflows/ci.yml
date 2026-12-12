@@ -55,3 +55,19 @@ jobs:
 
       - name: Run TFLint
         run: tflint --format compact
+
+  ansible-lint:
+    name: Ansible Lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ansible
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Install ansible-lint
+        run: pipx install ansible-lint==26.1.1
+
+      - name: Run ansible-lint
+        run: ansible-lint playbooks/
