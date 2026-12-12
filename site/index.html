@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>T-Pot Honeynet stats</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>T-Pot Honeynet: what attacked it</h1>
+    <p class="muted" id="exported">Loading...</p>
+
+    <section class="cards" id="cards"></section>
+
+    <h2>Honeypot events per day (UTC)</h2>
+    <p class="muted"><span class="dot hive"></span>hive (Belgium)<span class="dot sensor"></span>sensor (South Carolina)</p>
+    <div id="days"></div>
+
+    <h2>Nodes</h2>
+    <table id="nodes"></table>
+
+    <h2>By category</h2>
+    <table id="categories"></table>
+
+    <div class="two">
+      <div><h2>Top countries</h2><table id="countries"></table></div>
+      <div><h2>Top ports</h2><table id="ports"></table></div>
+    </div>
+
+    <p class="muted">Counts only, no IP addresses. Code: <a href="https://github.com/rows-w1z4rd/T-Pot_Honeynet">github.com/rows-w1z4rd/T-Pot_Honeynet</a></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
