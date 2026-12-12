@@ -7,7 +7,7 @@ SENSOR_ZONE	:= us-east1-b
 
 .DEFAULT_GOAL := help
 .PHONY: help plan apply status stop start myip ssh-hive ssh-sensor \
-		check-cert fix-cert install-sensor join-sensor lint
+		check-cert fix-cert install-sensor join-sensor lint stats
 
 help: ## Show this list
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-15s %s\n", $$1, $$2}'
@@ -48,6 +48,12 @@ ssh-hive: ## SSH into the hive
 
 ssh-sensor: ## SSH into the sensor
 	@eval "$$(terraform -chdir=terraform output -raw ssh_sensor)"
+
+tunnel: ## Open an SSH tunnel to the hive's Elasticsearch (Ctrl+C to close)
+	@eval "$$(terraform -chdir=terraform output -raw ssh_hive) -N -L 64298:127.0.0.1:64298"
+
+stats: ## Export stats from Elasticsearch (run make tunnel first)
+	python3 scripts/export_stats.py
 
 #Ansible
 check-cert: ## Check the hive certificate
