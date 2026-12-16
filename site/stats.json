@@ -1,0 +1,201 @@
+{
+  "generated_at": "2026-12-16 01:44 UTC",
+  "honeypot_events": 1714539,
+  "network_detections": {
+    "Suricata": 6394241,
+    "P0f": 6351326,
+    "Fatt": 356305
+  },
+  "country_count": 117,
+  "categories": {
+    "Any port": 264947,
+    "SSH / Telnet": 222855,
+    "Phone calls (VoIP)": 140315,
+    "Remote desktop": 955425,
+    "Windows file sharing / malware": 73221,
+    "Websites and APIs": 38220,
+    "Devices": 4768,
+    "Databases, mail, logins": 12777,
+    "Industrial and medical": 2011
+  },
+  "days": [
+    {
+      "date": "2026-11-24",
+      "tpot-hive": 75425
+    },
+    {
+      "date": "2026-11-25",
+      "tpot-hive": 124315
+    },
+    {
+      "date": "2026-11-26",
+      "tpot-hive": 110301
+    },
+    {
+      "date": "2026-12-01",
+      "tpot-hive": 2436
+    },
+    {
+      "date": "2026-12-06",
+      "tpot-hive": 308
+    },
+    {
+      "date": "2026-12-07",
+      "tpot-hive": 19545
+    },
+    {
+      "date": "2026-12-08",
+      "tpot-hive": 13997
+    },
+    {
+      "date": "2026-12-09",
+      "tpot-hive": 25738,
+      "tpot-sensor": 164
+    },
+    {
+      "date": "2026-12-12",
+      "tpot-sensor": 6433,
+      "tpot-hive": 1557
+    },
+    {
+      "date": "2026-12-13",
+      "tpot-hive": 118585,
+      "tpot-sensor": 101662
+    },
+    {
+      "date": "2026-12-14",
+      "tpot-hive": 94653,
+      "tpot-sensor": 59491
+    },
+    {
+      "date": "2026-12-15",
+      "tpot-hive": 750802,
+      "tpot-sensor": 89282
+    },
+    {
+      "date": "2026-12-16",
+      "tpot-hive": 111148,
+      "tpot-sensor": 8697
+    }
+  ],
+  "nodes": {
+    "tpot-hive": {
+      "first_day": "2026-11-24",
+      "last_day": "2026-12-16",
+      "days": 13,
+      "events": 1448810,
+      "categories": {
+        "Any port": 193934,
+        "SSH / Telnet": 203823,
+        "Phone calls (VoIP)": 104692,
+        "Windows file sharing / malware": 55627,
+        "Websites and APIs": 9980,
+        "Remote desktop": 869069,
+        "Industrial and medical": 1290,
+        "Databases, mail, logins": 6913,
+        "Devices": 3482
+      }
+    },
+    "tpot-sensor": {
+      "first_day": "2026-12-09",
+      "last_day": "2026-12-16",
+      "days": 6,
+      "events": 265729,
+      "categories": {
+        "Any port": 71013,
+        "SSH / Telnet": 19032,
+        "Remote desktop": 86356,
+        "Industrial and medical": 721,
+        "Windows file sharing / malware": 17594,
+        "Devices": 1286,
+        "Websites and APIs": 28240,
+        "Databases, mail, logins": 5864,
+        "Phone calls (VoIP)": 35623
+      }
+    }
+  },
+  "top_countries": [
+    {
+      "name": "Germany",
+      "events": 836708
+    },
+    {
+      "name": "Bulgaria",
+      "events": 254181
+    },
+    {
+      "name": "United States",
+      "events": 184896
+    },
+    {
+      "name": "China",
+      "events": 83417
+    },
+    {
+      "name": "United Kingdom",
+      "events": 72007
+    },
+    {
+      "name": "Philippines",
+      "events": 39355
+    },
+    {
+      "name": "Romania",
+      "events": 32101
+    },
+    {
+      "name": "France",
+      "events": 22960
+    },
+    {
+      "name": "Belgium",
+      "events": 19261
+    },
+    {
+      "name": "Singapore",
+      "events": 15065
+    }
+  ],
+  "top_ports": [
+    {
+      "port": 3389,
+      "events": 955425
+    },
+    {
+      "port": 5060,
+      "events": 140315
+    },
+    {
+      "port": 445,
+      "events": 64106
+    },
+    {
+      "port": 22,
+      "events": 38486
+    },
+    {
+      "port": 80,
+      "events": 32509
+    },
+    {
+      "port": 5900,
+      "events": 9141
+    },
+    {
+      "port": 23,
+      "events": 4440
+    },
+    {
+      "port": 443,
+      "events": 4314
+    },
+    {
+      "port": 1723,
+      "events": 3630
+    },
+    {
+      "port": 3306,
+      "events": 2426
+    }
+  ]
+}
