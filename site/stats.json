@@ -1,22 +1,52 @@
 {
-  "generated_at": "2026-12-16 01:44 UTC",
-  "honeypot_events": 1714539,
+  "generated_at": "2026-12-16 04:25 UTC",
+  "honeypot_events": 1882824,
+  "all_events": 16294759,
+  "all_types": {
+    "Suricata": 7131565,
+    "P0f": 6844621,
+    "RDPHoneypot": 1101207,
+    "Fatt": 415738,
+    "Honeytrap": 273056,
+    "Cowrie": 230648,
+    "Sentrypeer": 142553,
+    "Dionaea": 76721,
+    "Tanner": 32465,
+    "NGINX": 19993,
+    "Heralding": 9518,
+    "H0neytr4p": 4811,
+    "Ciscoasa": 2566,
+    "Redishoneypot": 1829,
+    "ConPot": 1807,
+    "Adbhoney": 1714,
+    "Honeyaml": 1130,
+    "Mailoney": 1017,
+    "ElasticPot": 814,
+    "Miniprint": 451,
+    "Dicompot": 263,
+    "Ipphoney": 185,
+    "Wordpot": 51,
+    "Medpot": 18,
+    "ssh-rsa": 16,
+    "ssh-ed25519": 2
+  },
   "network_detections": {
-    "Suricata": 6394241,
-    "P0f": 6351326,
-    "Fatt": 356305
+    "Suricata": 7131565,
+    "P0f": 6844621,
+    "Fatt": 415738
   },
   "country_count": 117,
+  "network_count": 996,
   "categories": {
-    "Any port": 264947,
-    "SSH / Telnet": 222855,
-    "Phone calls (VoIP)": 140315,
-    "Remote desktop": 955425,
-    "Windows file sharing / malware": 73221,
-    "Websites and APIs": 38220,
-    "Devices": 4768,
-    "Databases, mail, logins": 12777,
-    "Industrial and medical": 2011
+    "Any port": 273056,
+    "SSH / Telnet": 230648,
+    "Phone calls (VoIP)": 142553,
+    "Remote desktop": 1101207,
+    "Windows file sharing / malware": 76721,
+    "Websites and APIs": 38457,
+    "Devices": 4916,
+    "Databases, mail, logins": 13178,
+    "Industrial and medical": 2088
   },
   "days": [
     {
@@ -74,8 +104,8 @@
     },
     {
       "date": "2026-12-16",
-      "tpot-hive": 111148,
-      "tpot-sensor": 8697
+      "tpot-hive": 267239,
+      "tpot-sensor": 20891
     }
   ],
   "nodes": {
@@ -83,119 +113,161 @@
       "first_day": "2026-11-24",
       "last_day": "2026-12-16",
       "days": 13,
-      "events": 1448810,
+      "events": 1604901,
       "categories": {
-        "Any port": 193934,
-        "SSH / Telnet": 203823,
-        "Phone calls (VoIP)": 104692,
-        "Windows file sharing / malware": 55627,
-        "Websites and APIs": 9980,
-        "Remote desktop": 869069,
-        "Industrial and medical": 1290,
-        "Databases, mail, logins": 6913,
-        "Devices": 3482
+        "Any port": 196804,
+        "SSH / Telnet": 210591,
+        "Phone calls (VoIP)": 105817,
+        "Windows file sharing / malware": 55747,
+        "Websites and APIs": 10076,
+        "Remote desktop": 1013793,
+        "Industrial and medical": 1346,
+        "Databases, mail, logins": 7120,
+        "Devices": 3607
       }
     },
     "tpot-sensor": {
       "first_day": "2026-12-09",
       "last_day": "2026-12-16",
       "days": 6,
-      "events": 265729,
+      "events": 277923,
       "categories": {
-        "Any port": 71013,
-        "SSH / Telnet": 19032,
-        "Remote desktop": 86356,
-        "Industrial and medical": 721,
-        "Windows file sharing / malware": 17594,
-        "Devices": 1286,
-        "Websites and APIs": 28240,
-        "Databases, mail, logins": 5864,
-        "Phone calls (VoIP)": 35623
+        "Any port": 76252,
+        "SSH / Telnet": 20057,
+        "Remote desktop": 87414,
+        "Industrial and medical": 742,
+        "Windows file sharing / malware": 20974,
+        "Devices": 1309,
+        "Websites and APIs": 28381,
+        "Databases, mail, logins": 6058,
+        "Phone calls (VoIP)": 36736
       }
     }
   },
   "top_countries": [
     {
       "name": "Germany",
-      "events": 836708
+      "events": 980767
     },
     {
       "name": "Bulgaria",
-      "events": 254181
+      "events": 257978
     },
     {
       "name": "United States",
-      "events": 184896
+      "events": 189417
     },
     {
       "name": "China",
-      "events": 83417
+      "events": 89247
     },
     {
       "name": "United Kingdom",
-      "events": 72007
+      "events": 74996
     },
     {
       "name": "Philippines",
-      "events": 39355
+      "events": 39406
     },
     {
       "name": "Romania",
-      "events": 32101
+      "events": 32239
     },
     {
       "name": "France",
-      "events": 22960
+      "events": 23267
     },
     {
       "name": "Belgium",
-      "events": 19261
+      "events": 20305
     },
     {
       "name": "Singapore",
-      "events": 15065
+      "events": 15130
     }
   ],
   "top_ports": [
     {
       "port": 3389,
-      "events": 955425
+      "events": 1101207
     },
     {
       "port": 5060,
-      "events": 140315
+      "events": 142553
     },
     {
       "port": 445,
-      "events": 64106
+      "events": 67430
     },
     {
       "port": 22,
-      "events": 38486
+      "events": 39914
     },
     {
       "port": 80,
-      "events": 32509
+      "events": 32592
     },
     {
       "port": 5900,
-      "events": 9141
+      "events": 9431
     },
     {
       "port": 23,
-      "events": 4440
+      "events": 4555
     },
     {
       "port": 443,
-      "events": 4314
+      "events": 4438
     },
     {
       "port": 1723,
-      "events": 3630
+      "events": 3719
     },
     {
       "port": 3306,
-      "events": 2426
+      "events": 2438
+    }
+  ],
+  "top_networks": [
+    {
+      "name": "MEVSPACE sp. z o.o.",
+      "events": 1103788
+    },
+    {
+      "name": "Google LLC",
+      "events": 91421
+    },
+    {
+      "name": "IONOS SE",
+      "events": 88419
+    },
+    {
+      "name": "Banatsync Srl",
+      "events": 69144
+    },
+    {
+      "name": "Hydra Communications Ltd",
+      "events": 49820
+    },
+    {
+      "name": "China Mobile Communications Group Co., Ltd.",
+      "events": 47206
+    },
+    {
+      "name": "Chinanet",
+      "events": 30875
+    },
+    {
+      "name": "Husam A. H. Hijazi",
+      "events": 28087
+    },
+    {
+      "name": "DigitalOcean, LLC",
+      "events": 27435
+    },
+    {
+      "name": "SS-Net",
+      "events": 26163
     }
   ]
 }

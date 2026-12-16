@@ -293,6 +293,7 @@ def update_readme(stats):
     rows = [
         ["Honeypot events", f"{stats['honeypot_events']:,}"],
         ["Network detections", f"{sum(stats['network_detections'].values()):,}"],
+        ["All events in Elasticsearch", f"{stats['all_events']:,}"],
         ["Countries", stats["country_count"]],
         ["Networks (AS owners)", stats["network_count"]],
     ]
