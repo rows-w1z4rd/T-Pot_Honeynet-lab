@@ -51,6 +51,7 @@ NODE_REGIONS = {
     "tpot-sensor": "us-east1 (South Carolina)",
 }
 
+
 def search(body):
     """Send one search to Elasticsearch and return the answer as a dict."""
     req = urllib.request.Request(
@@ -63,9 +64,10 @@ def search(body):
 
 
 def fetch():
-    """Run the two queries and return their 'aggregations' parts."""
+    """Run the two queries; return type counts, the total of all events, honeypot results."""
     all_types = search({
         "size": 0,
+        "track_total_hits": True,
         "aggs": {"by_type": {"terms": {"field": "type.keyword", "size": 100}}},
     })
 
@@ -95,12 +97,17 @@ def fetch():
                 "terms": {"field": "dest_port", "size": 10, "shard_size": 500},
             },
             "country_count": {"cardinality": {"field": "geoip.country_name.keyword"}},
+            "top_networks": {
+                "terms": {"field": "geoip.as_org.keyword", "size": 10, "shard_size": 500},
+            },
+            "network_count": {"cardinality": {"field": "geoip.as_org.keyword"}},
         },
     })
-    return all_types["aggregations"], honeypots["aggregations"]
+    return (all_types["aggregations"], all_types["hits"]["total"]["value"],
+            honeypots["aggregations"])
 
 
-def build_stats(raw_types, raw_hp):
+def build_stats(raw_types, all_events, raw_hp):
     """Turn the raw Elasticsearch answers into one small, clean dict."""
     type_counts = {b["key"]: b["doc_count"] for b in raw_types["by_type"]["buckets"]}
 
@@ -136,8 +143,11 @@ def build_stats(raw_types, raw_hp):
     return {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "honeypot_events": sum(categories.values()),
+        "all_events": all_events,
+        "all_types": type_counts,
         "network_detections": {t: type_counts.get(t, 0) for t in NETWORK_TOOLS},
         "country_count": raw_hp["country_count"]["value"],
+        "network_count": raw_hp["network_count"]["value"],
         "categories": categories,
         "days": days,
         "nodes": nodes,
@@ -149,6 +159,10 @@ def build_stats(raw_types, raw_hp):
             {"port": b["key"], "events": b["doc_count"]}
             for b in raw_hp["top_ports"]["buckets"]
         ],
+        "top_networks": [
+            {"name": b["key"], "events": b["doc_count"]}
+            for b in raw_hp["top_networks"]["buckets"]
+        ],
     }
 
 
@@ -158,6 +172,16 @@ def table(header, rows):
     for row in rows:
         out.append("| " + " | ".join(str(c) for c in row) + " |")
     return out
+
+
+def group_of(type_name):
+    """Which group a T-Pot event type is counted in."""
+    if type_name in HONEYPOTS:
+        return "honeypot"
+    if type_name in NETWORK_TOOLS:
+        return "network detection"
+    return "left out"
+
 
 def write_markdown(stats):
     """Write docs/stats.md: summary, nodes, per-day chart and tables."""
@@ -177,12 +201,15 @@ def write_markdown(stats):
     rows = [["Honeypot events", f"{stats['honeypot_events']:,}"]]
     for tool, n in stats["network_detections"].items():
         rows.append([f"Network detections: {tool}", f"{n:,}"])
+    rows.append(["All events", f"{stats['all_events']:,}"])
     rows.append(["Countries", stats["country_count"]])
+    rows.append(["Networks (AS owners)", stats["network_count"]])
     md += table(["What", "Count"], rows)
 
     md += ["", "## Nodes", ""]
     md += table(["Node", "Region", "First day", "Last day", "Days", "Honeypot events"], [
-        [name, NODE_REGIONS.get(name, "?"), n["first_day"], n["last_day"], n["days"], f"{n['events']:,}"]
+        [name, NODE_REGIONS.get(name, "?"), n["first_day"], n["last_day"], n["days"],
+         f"{n['events']:,}"]
         for name, n in nodes.items()
     ])
 
@@ -208,7 +235,7 @@ def write_markdown(stats):
     md += ["", "## Honeypot events by category", ""]
     md += table(["Category", "Total", "Hive", "Sensor"], [
         [cat, f"{n:,}", f"{hive_cats.get(cat, 0):,}", f"{sensor_cats.get(cat, 0):,}"]
-        for cat, n in stats["categories"].items()
+        for cat, n in sorted(stats["categories"].items(), key=lambda kv: kv[1], reverse=True)
     ])
 
     md += ["", "## Top 10 countries", ""]
@@ -221,6 +248,17 @@ def write_markdown(stats):
         [p["port"], f"{p['events']:,}"] for p in stats["top_ports"]
     ])
 
+    md += ["", f"## Top 10 networks ({stats['network_count']} in total)", ""]
+    md += table(["Network (AS owner)", "Events"], [
+        [n["name"], f"{n['events']:,}"] for n in stats["top_networks"]
+    ])
+
+    md += ["", f"## All event types ({stats['all_events']:,} events)", ""]
+    md += table(["Type", "Events", "Counted as"], [
+        [t, f"{n:,}", group_of(t)]
+        for t, n in sorted(stats["all_types"].items(), key=lambda kv: kv[1], reverse=True)
+    ])
+
     md += [
         "",
         "## Notes",
@@ -229,7 +267,7 @@ def write_markdown(stats):
         "- Network detections (Suricata IDS, P0f OS guessing, Fatt fingerprints) log every"
         " connection, not only attacks, so they are counted apart.",
         "- Left out: T-Pot's own web server logs (NGINX) and a few malformed events.",
-        "- Country = where the IP address is registered, not where the attacker is.",
+        "- Country and network = who the IP address is registered to, not where the attacker is.",
         "- Top ports only count events that have a port field.",
         "- Missing days = the VMs were stopped.",
     ]
@@ -256,6 +294,7 @@ def update_readme(stats):
         ["Honeypot events", f"{stats['honeypot_events']:,}"],
         ["Network detections", f"{sum(stats['network_detections'].values()):,}"],
         ["Countries", stats["country_count"]],
+        ["Networks (AS owners)", stats["network_count"]],
     ]
     for name, n in stats["nodes"].items():
         period = f"{name}: {n['first_day']} to {n['last_day']} ({n['days']} days)"
@@ -278,7 +317,8 @@ if __name__ == "__main__":
     with open(OUT_JSON, "w") as f:
         json.dump(stats, f, indent=2)
         f.write("\n")
-    print(f"Wrote {OUT_JSON}: {stats['honeypot_events']:,} honeypot events")
+    print(f"Wrote {OUT_JSON}: {stats['honeypot_events']:,} honeypot events, "
+          f"{stats['all_events']:,} events in total")
     write_markdown(stats)
     update_readme(stats)
     print(f"Wrote {OUT_MD}")
